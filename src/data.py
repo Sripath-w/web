@@ -343,3 +343,6 @@ LEGACY = {  # existing sripathfoods.com articles, moved across with the same add
  'fibrous-casing-guide-india':dict(title='Fibrous Casing in India: Complete Guide (2026)',short='Fibrous casing, explained in full',img='fibrous-casing',desc='Everything meat processors need to know about fibrous casing: types, specifications, uses and how to choose a supplier in India.'),
  'sausage-casings-complete-guide':dict(title='Sausage Casings: The Complete Guide',short='All four casing families',img='hot-dogs',desc='How collagen, cellulose, fibrous and plastic sausage casings improve production efficiency, product quality and consistency for meat processors.'),
 }
+
+from posts_chemital import CHEMITAL_POSTS
+POSTS = CHEMITAL_POSTS + POSTS

@@ -169,12 +169,13 @@ def casing_overview():
 <section class="qs"><div class="wrap qs-g"><h2>Common questions</h2>{faq_html(f)}</div></section>'''
     page(path, 'ViskoTeepak Casing Supplier in India', 'Compare ViskoTeepak collagen, cellulose, fibrous and plastic sausage casings side by side. Exclusive India importer, based in Coimbatore. Free 50 g samples.', body, [crumbs_ld(cr), faq_ld(f)], 'inner')
 
-def chem_page():
+def chem_page(P):
     path = 'products/chemital-formulations'; start(path); cr = [('Home', ''), ('Formulations', path)]
     body = f'''<section class="phero blue"><div class="wrap phero-g"><div>{crumbs(cr)}<h1>Chemital formulations for meat and food</h1><p class="lede">Preservatives, proteins, fibres, antioxidants and seasonings from Spanish specialist Chemital, supplied in India by Sripath Foods.</p><div class="acts"><a class="btn white magnet" href="{u('#contact')}"><span>Ask about a product</span></a></div></div><img class="round" src="{img('stock-sausage-slices.webp')}" alt="Smooth, firm slices of cooked sausage with parsley" width="1060" height="1060"></div></section>
 <section class="pbody"><div class="wrap">{''.join(f'<div class="fault"><div><h2>{E(q)}</h2><p>{E(d)}</p></div><dl class="types">'+''.join(f'<div><dt>{n}{save_btn("Chemital "+n)}</dt><dd>{E(t)}</dd></div>' for n,t in ps)+'</dl></div>' for q,d,ps in PROBLEMS)}
 <div class="fault"><div><h2>Flavour, colour and complete mixes</h2><p>For finishing the recipe, or for replacing several ingredients with one bag.</p></div><dl class="types">{''.join(f'<div><dt>{n}{save_btn("Chemital "+n)}</dt><dd>{E(t)}</dd></div>' for n,t in CHEM_MORE)}</dl></div>
-<div class="prose pad"><h2>About Chemital</h2><p>Chemital was founded in 1987 and has been part of the Massó group since 2013. It runs its own microbiology, R&amp;D and quality laboratories, and tests formulations under real process conditions.</p><p>Additive limits differ by product category. Tell us what you make and we will check the right grade and documents with Chemital before you trial it.</p><p><a href="{u('blog/functional-ingredients-meat-processing')}">Read: what phosphates, fibres and proteins actually do</a></p></div></div></section>'''
+<div class="prose pad"><h2>About Chemital</h2><p>Chemital was founded in 1987 and has been part of the Massó group since 2013. It runs its own microbiology, R&amp;D and quality laboratories, and tests formulations under real process conditions.</p><p>Additive limits differ by product category. Tell us what you make and we will check the right grade and documents with Chemital before you trial it.</p></div></div></section>
+<section class="more"><div class="wrap"><h2>Read before your next trial</h2><ul class="mini">{''.join(f'<li><a href="{u("blog/"+q["slug"])}"><img src="{img(q["img"]+".webp")}" alt="" width="400" height="400" loading="lazy"><b>{E(q["short"])}</b></a></li>' for q in P if q["cat"] == "Formulation")}</ul></div></section>'''
     page(path, 'Chemital Food Formulations in India', 'Chemital preservatives, phosphates, fibres, proteins, antioxidants and seasonings for meat processors in India, listed by the problem they solve.', body, [crumbs_ld(cr)], 'inner')
 
 def catalogue():
@@ -209,8 +210,9 @@ def article(p, P):
     if '<li class="qa">' in h and 'frequently-asked' not in h: h = h.replace('<ul> <li class="qa">', '<h2>Common questions</h2><ul> <li class="qa">', 1)
     mins = max(2, round(len(re.sub('<[^>]+>', ' ', h).split()) / 220)); i = P.index(p); more = [q for q in P if q is not p and q['cat'] == p['cat']][:2] or P[:2]
     if len(more) < 3: more += [q for q in P if q is not p and q not in more][:3 - len(more)]
+    cta = f'''<div class="endcta"><p><b>Working on this now?</b> Tell us the product and the process, and we will suggest a Chemital formulation.</p><a class="btn" href="{u('#contact')}">Ask about your product</a></div>''' if p['cat'] == 'Formulation' else f'''<div class="endcta"><p><b>Want to test it on your own line?</b> We send free 50 g casing samples across India.</p><a class="btn" href="{u('#samples')}">Order free samples</a></div>'''
     body = f'''<article><header class="art-h"><div class="wrap art-hg"><div>{crumbs(cr)}<h1>{E(p['h1'])}</h1><p class="by">By Sripath Foods, <time datetime="{p['date']}">{nice(p['date'])}</time>. {mins} minute read.</p></div><img class="round" src="{img(p['img']+'.webp')}" alt="" width="400" height="400"></div></header>
-<div class="wrap art-g"><nav class="toc" aria-label="In this article"><p>In this article</p><ol>{''.join(f'<li><a href="#{a}">{b}</a></li>' for a,b in toc)}</ol></nav><div class="prose art">{h}<div class="endcta"><p><b>Want to test it on your own line?</b> We send free 50 g casing samples across India.</p><a class="btn" href="{u('#samples')}">Order free samples</a></div></div></div></article>
+<div class="wrap art-g"><nav class="toc" aria-label="In this article"><p>In this article</p><ol>{''.join(f'<li><a href="#{a}">{b}</a></li>' for a,b in toc)}</ol></nav><div class="prose art">{h}{cta}</div></div></article>
 <section class="more"><div class="wrap"><h2>Keep reading</h2><ul class="mini">{''.join(f'<li><a href="{u("blog/"+q["slug"])}"><img src="{img(q["img"]+".webp")}" alt="" width="400" height="400" loading="lazy"><b>{E(q["short"])}</b></a></li>' for q in more)}</ul></div></section>'''
     ld = {'@type': 'BlogPosting', 'headline': p['h1'][:110], 'description': p['desc'], 'datePublished': p['date'], 'dateModified': p['date'], 'author': {'@id': SITE + '/#organization'}, 'publisher': {'@id': SITE + '/#organization'}, 'mainEntityOfPage': f'{SITE}/{path}', 'image': f'{SITE}/assets/img/{p["img"]}.webp', 'inLanguage': 'en-IN'}
     page(path, p['title'], p['desc'], body, [crumbs_ld(cr), ld], 'inner article', 'article', p['img'] + '.webp', date=p['date'])
@@ -252,7 +254,7 @@ def chat_data(P):
     for _, _, ps in PROBLEMS:
         for n, d in ps: e(n, f'{n}, from Chemital: {d}', 'chemital formulation', ['See all formulations', ch], add='Chemital ' + n)
     for n, d in CHEM_MORE: e(n, f'{n.capitalize()}, from Chemital: {d}', 'chemital formulation', ['See all formulations', ch], add='Chemital ' + n)
-    for p in P: e(p['h1'], f"We have an article on this. {p['desc']}", p['short'], ['Read: ' + p['short'], u('blog/' + p['slug'])])
+    for p in P: e(p['h1'], f"We have an article on this. {p['desc']}", p['short'] + ' ' + p.get('keys', ''), ['Read: ' + p['short'], u('blog/' + p['slug'])])
     e('Where is your office address?', 'Sripath Foods, ' + ', '.join(ADDRESS) + '.', 'coimbatore visit map tamil nadu')
     e('Who is Sripath Foods? What does the company do?', 'Sripath Foods supplies ViskoTeepak sausage casings, Chemital formulations and dried food ingredients to manufacturers across India, from Coimbatore.', 'about business profile')
     e('Who is ViskoTeepak?', 'ViskoTeepak makes the sausage casings we supply: collagen, cellulose, fibrous and plastic. We are its exclusive importer and distributor in India.', 'visko teepak brand maker', ['Compare all four casings', u('products/viskoteepak-casing')])
@@ -269,7 +271,7 @@ for MODE in ('preview', 'upload'):
     OUT = f'{ROOT}/website-{MODE}'; shutil.rmtree(OUT, ignore_errors=True); PAGES = []
     os.makedirs(OUT + '/assets'); shutil.copytree(f'{SRC}/img', OUT + '/assets/img', ignore=shutil.ignore_patterns('hero-salami*', 'hero-sliced*', 'hero-chilli*')); shutil.copytree(f'{SRC}/fonts', OUT + '/assets/fonts')
     for f in ('style.css', 'site.js', 'chat.js'): shutil.copy(f'{SRC}/{f}', OUT + '/assets/' + f)
-    P = all_posts(); home(); casing_overview(); chem_page(); catalogue(); blog(P)
+    P = all_posts(); home(); casing_overview(); chem_page(P); catalogue(); blog(P)
     for c in CASINGS: casing_page(c)
     for p in P: article(p, P)
     legal('privacy-policy', 'Privacy policy', 'privacy.html'); legal('terms-and-conditions', 'Terms and conditions', 'terms.html')

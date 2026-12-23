@@ -11,13 +11,13 @@ const open = el('button', 'chat-b'), win = el('section', 'chat'); open.type = 'b
 open.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500h16v11H11l-4.500 3.500v-3.500H4z"/></svg><span>Ask a question</span>';
 win.id = 'chat'; win.hidden = true; win.setAttribute('role', 'dialog'); win.setAttribute('aria-labelledby', 'chat-t');
 win.innerHTML = `<header><div><h2 id="chat-t" tabindex="-1">Ask Sripath Foods</h2><p>Automatic answers from our product pages</p></div><button type="button" class="chat-r">Start again</button><button type="button" class="chat-x" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="chat-l" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div><form><label class="chat-i"><span>Your question</span><input name="q" autocomplete="off" maxlength="200" enterkeyhint="send" placeholder="Try: casing for snack sticks"></label><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.500M6 11l6-6 6 6"/></svg></button></form>`;
-document.body.append(open, win); const list = $('.chat-l', win), ask = $('form', win), inp = ask.q;
+const waB = $('.wa-b'); document.body.append(open, win); const list = $('.chat-l', win), ask = $('form', win), inp = ask.q;
 
 function line(m, live) {
   const r = el('div', 'msg ' + m.w); r.append(el('p', '', m.t));
   if (m.links?.length || m.add?.length) { const a = el('div', 'msg-a');
     for (const n of m.add || []) { const b = el('button', 'msg-add'); b.type = 'button'; const p = () => { const y = box.includes(n); b.textContent = y ? n + ' is in your sample box' : 'Add ' + n + ' to samples'; b.classList.toggle('on', y); }; p(); b.onclick = () => { if (!box.includes(n)) { box = [...box, n]; store(); bump(); } p(); }; a.append(b); }
-    for (const [t, u] of m.links || []) { const k = el('a', '', t); k.href = href(u); k.onclick = e => { if (u.includes('#contact')) { note(); const c = $('#contact'); if (c) { e.preventDefault(); shut(); history.replaceState(null, '', '#contact'); $('[data-form]').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); $('[data-form] input').focus({ preventScroll: true }); } } }; a.append(k); } r.append(a); }
+    for (const [t, u] of m.links || []) { const k = el('a', '', t); k.href = href(u); if (/^https?:/.test(u)) { k.target = '_blank'; k.rel = 'noopener'; } k.onclick = e => { if (u.includes('#contact')) { note(); const c = $('#contact'); if (c) { e.preventDefault(); shut(); history.replaceState(null, '', '#contact'); $('[data-form]').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); $('[data-form] input').focus({ preventScroll: true }); } } }; a.append(k); } r.append(a); }
   if (m.opts && live) { const o = el('div', 'msg-o'); m.opts.forEach(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => said(t); o.append(b); }); r.append(o); }
   list.append(r); return r;
 }
@@ -27,18 +27,21 @@ async function bot(m) { const id = ++busy, d = el('div', 'msg bot wait'); d.inne
 const START = ['Find the right casing', 'Fix a batch problem', 'Dried ingredients', 'Orders and samples', 'Talk to a person'];
 const hello = () => bot({ t: 'Hello. I can match a casing to your product, suggest a formulation for a batch problem, or answer questions about ordering. What do you need?', opts: START });
 async function load() { if (D) return; await new Promise((ok, no) => { const s = el('script'); s.src = base + 'assets/chat-data.js'; s.onload = ok; s.onerror = no; document.head.append(s); }); D = window.SF_CHAT; index(); }
-async function show() { win.hidden = false; open.hidden = true; open.setAttribute('aria-expanded', 'true'); if (!list.childElementCount && log.length) { log.forEach((m, i) => line(m, i === log.length - 1)); list.scrollTop = list.scrollHeight; step = ses.get(CK + '-s'); }
+async function show() { win.hidden = false; open.hidden = true; if (waB) waB.hidden = true; open.setAttribute('aria-expanded', 'true'); if (!list.childElementCount && log.length) { log.forEach((m, i) => line(m, i === log.length - 1)); list.scrollTop = list.scrollHeight; step = ses.get(CK + '-s'); }
   (fine ? inp : $('#chat-t')).focus({ preventScroll: true }); try { await load(); if (!log.length) hello(); } catch { line({ w: 'bot', t: `The answers did not load. Check your connection, or write to ${EMAIL}.` }); } }
-function shut() { win.hidden = true; open.hidden = false; open.setAttribute('aria-expanded', 'false'); open.focus({ preventScroll: true }); }
+function shut() { win.hidden = true; open.hidden = false; if (waB) waB.hidden = false; open.setAttribute('aria-expanded', 'false'); open.focus({ preventScroll: true }); }
 open.onclick = show; $('.chat-x', win).onclick = shut; win.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
 $('.chat-r', win).onclick = () => { log = []; step = null; ses.set(CK, log); ses.set(CK + '-s', null); list.replaceChildren(); D ? hello() : 0; inp.focus(); };
 ask.addEventListener('submit', e => { e.preventDefault(); const t = inp.value.trim(); if (!t || !D) return; inp.value = ''; said(t); });
 if (window.visualViewport) { const fit = () => { win.style.setProperty('--vh', visualViewport.height + 'px'); win.style.setProperty('--kb', Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px'); }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); fit(); }
-/* keep the button away from the form while someone is filling it in */
-const fm = $('[data-form]'); if (fm) { fm.addEventListener('focusin', () => open.classList.add('away')); fm.addEventListener('focusout', () => open.classList.remove('away')); }
+/* leave exact room for the WhatsApp button beside this one */
+const room = () => open.offsetWidth && document.documentElement.style.setProperty('--chat-w', open.offsetWidth + 'px'); room(); addEventListener('resize', room); document.fonts?.ready.then(room);
+/* the form has its own WhatsApp button, so the floating buttons step aside while it is on screen */
+const fm = $('[data-form]'); if (fm) new IntersectionObserver(es => [open, waB].forEach(b => b?.classList.toggle('away', es.at(-1).isIntersecting)), { rootMargin: '-35% 0px -20% 0px' }).observe(fm);
 
 /* carry the visitor's questions into the enquiry form */
-function note() { const q = log.filter(m => m.w === 'me' && !START.includes(m.t)).map(m => m.t); if (!q.length) return; ses.set(NK, 'I asked the website assistant about: ' + [...new Set(q)].slice(-6).join('; ') + '.\n'); put(); }
+const asked = () => [...new Set(log.filter(m => m.w === 'me' && !START.includes(m.t)).map(m => m.t))].slice(-6);
+function note() { const q = asked(); if (!q.length) return; ses.set(NK, 'I asked the website assistant about: ' + q.join('; ') + '.\n'); put(); }
 function put() { const n = ses.get(NK), a = $('[data-form] textarea'); if (n && a && !a.value.trim()) { a.value = n; ses.set(NK, null); } } put();
 
 /* ---- understanding a question ---- */
@@ -54,7 +57,8 @@ function index() { for (const e of D.kb) { e.Q = [...new Set(words(e.q))]; e.K =
 const idf = w => Math.log(1 + N / ((df[w] || .5)));
 function best(ws) { let top = null, s0 = 0; const tot = ws.reduce((a, w) => a + idf(w), 0) || 1; for (const e of D.kb) { let s = 0; for (const w of ws) { const m = l => l.reduce((a, x) => Math.max(a, near(w, x)), 0); s += idf(w) * Math.max(m(e.Q), m(e.K) * .9, m(e.A) * .5); } s = s / tot + .12 * s / tot * (ws.filter(w => e.Q.includes(w)).length / (e.Q.length || 1)); if (s > s0) { s0 = s; top = e; } } return [top, s0]; }
 
-const person = t => ({ t, links: [['Call ' + D.phone, 'tel:' + D.tel], ['Email us', 'mailto:' + EMAIL], ['Open the enquiry form', D.contact]] });
+const waHref = () => { const q = asked(); return `https://wa.me/${D.wa}?text=` + encodeURIComponent('Hello Sripath Foods. ' + (q.length ? 'I asked your website about: ' + q.join('; ') : 'I have a question about your products.')); };
+const person = t => ({ t, links: [...(D.wa ? [['Message us on WhatsApp', waHref()]] : []), ['Call ' + D.phone, 'tel:' + D.tel], ['Email us', 'mailto:' + EMAIL], ['Open the enquiry form', D.contact]] });
 const PROD = [[/white.?mou?ld/, 3], [/frank|hot ?dog|wiener|skinless/, 0], [/snack|stick|mini salami/, 4], [/salami|pepperoni|chorizo/, 2], [/pate|liver/, 6], [/cheese|butter/, 7], [/\bham\b|luncheon|mortadella/, 5], [/fresh|breakfast|link|bratwurst|raw sausage/, 1]];
 const FAULT = [[/weight|cook.?(out|loss)|yield|shrink|juic|dry (sausage|meat)|water (loss|holding|retention)/, 0], [/spoil|mou?ldy?\b|yeast|bacteria|preserv|goes? (bad|off)|shelf life of (meat|sausage)/, 1], [/crumbl|weep|slice|texture|gel|firm|soft/, 2], [/colou?r (turn|chang|fad|loss)|fad(e|ing)|rancid|oxid|stale|brown/, 3], [/less salt|low.?salt|sodium|reduce|low.?fat|less fat|\bmsg\b|glutamate/, 4]];
 const asks = { casing: () => { step = { k: 'prod' }; return { t: 'What are you making?', opts: D.finder.map(f => f.n) }; }, fault: () => { step = { k: 'fault' }; return { t: 'What is going wrong with the batch?', opts: D.faults.map(f => f.q) }; }, ing: () => { step = { k: 'ing' }; return { t: `We list ${D.ing.length} dried vegetables, herbs, spices and fruit powders. Type a name, such as onion or curry leaves, or look through the full list.`, links: [['See all ingredients', D.list]], opts: ['Garlic', 'Onion', 'Chilli', 'Tomato'] }; } };

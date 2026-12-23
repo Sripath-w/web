@@ -21,6 +21,10 @@ It answers from the facts in `src/data.py`, so it stays in step with the pages. 
 
 The form opens the visitor's email app with everything filled in. To receive messages directly, put a form service address in `FORM_ENDPOINT` at the top of `src/site.js` and build again.
 
+## WhatsApp
+
+The number is `WHATSAPP` in `src/data.py`. Change it there and build again. Leave it empty to remove WhatsApp from the site.
+
 ## Photos
 
 Stock photos are from Pexels, free for commercial use: [salami](https://www.pexels.com/photo/4639785/), [linked sausages](https://www.pexels.com/photo/12488360/), [sausage slices](https://www.pexels.com/photo/6389705/), [spice plate](https://www.pexels.com/photo/4871153/). Product names and logos belong to their owners.

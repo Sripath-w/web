@@ -2,6 +2,7 @@
    python src/build.py  ->  website-preview/ (double-click index.html)  and  website-upload/ (put on the server)"""
 import os, re, json, math, random, shutil, html, datetime, sys
 sys.path.insert(0, os.path.dirname(__file__))
+from urllib.parse import quote
 from data import *
 SRC = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(SRC)
 E = lambda s: html.escape(str(s), quote=True)
@@ -49,7 +50,7 @@ def footer():
 <div><img src="{img('logo-mark.png')}" alt="" width="46" height="66" loading="lazy"><p class="foot-line">Casings, formulations and ingredients for food manufacturers across India.</p></div>
 <div><h2>Products</h2><ul>{''.join(f'<li><a href="{u("products/"+c["slug"])}">{c["name"]}</a></li>' for c in CASINGS)}<li><a href="{u('products/chemital-formulations')}">Chemital formulations</a></li>{''.join(f'<li><a href="{u("products/#"+k)}">{t}</a></li>' for k,s,t,d,i in INGREDIENTS)}</ul></div>
 <div><h2>Company</h2><ul><li><a href="{u('blog/')}">Blog</a></li><li><a href="{u('#ordering')}">How ordering works</a></li><li><a href="{u('#contact')}">Contact</a></li><li><a href="{u('privacy-policy')}">Privacy policy</a></li><li><a href="{u('terms-and-conditions')}">Terms and conditions</a></li></ul></div>
-<div><h2>Reach us</h2><address>{'<br>'.join(ADDRESS)}</address><p><a href="tel:{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p><p class="soc">{' '.join(f'<a href="{h}" rel="noopener">{n}</a>' for n,h in SOCIAL)}</p></div>
+<div><h2>Reach us</h2><address>{'<br>'.join(ADDRESS)}</address><p><a href="tel:{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a>{wa_line()}</p><p class="soc">{' '.join(f'<a href="{h}" rel="noopener">{n}</a>' for n,h in SOCIAL)}</p></div>
 </div><p class="wrap legal">© {datetime.date.today().year} Sripath Foods. ViskoTeepak, Wienie-Pak and Nova are trademarks of ViskoTeepak. Chemital product names belong to Chemital.</p></footer>'''
 
 ORG = {'@type': ['Organization', 'LocalBusiness'], '@id': SITE + '/#organization', 'name': 'Sripath Foods', 'url': SITE + '/', 'logo': SITE + '/assets/img/apple-touch-icon.png', 'image': SITE + '/assets/img/og.jpg',
@@ -62,6 +63,13 @@ def faq_html(f): return '<div class="faq">' + ''.join(f'<details><summary>{E(q)}
 def crumbs(c): return '<nav class="crumbs" aria-label="Breadcrumb"><ol>' + ''.join(f'<li><a href="{u(p)}">{E(n)}</a></li>' for n, p in c[:-1]) + f'<li aria-current="page">{E(c[-1][0])}</li></ol></nav>'
 
 PAGES = []
+WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413z"/></svg>'
+def wa(text='Hello Sripath Foods, I have a question about your products.'): return f'https://wa.me/{WHATSAPP}?text={quote(text)}'
+def wa_line(): return f'<br><a data-wa href="{wa()}" target="_blank" rel="noopener">Message us on WhatsApp</a>' if WHATSAPP else ''
+def wa_float(path):
+    n = next((c['name'].lower() for c in CASINGS if path == 'products/' + c['slug']), {'products/chemital-formulations': 'Chemital formulations', 'products/': 'dried ingredients', 'products/viskoteepak-casing': 'sausage casings'}.get(path, 'your products'))
+    return f'<a class="wa-b" data-wa href="{wa("Hello Sripath Foods, I have a question about " + n + ".")}" target="_blank" rel="noopener" aria-label="Message us on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>' if WHATSAPP else ''
+
 def page(path, title, desc, body, ld=(), cls='', kind='website', image='og.jpg', index=True, date=None):
     out = path + 'index.html' if path == '' or path.endswith('/') else path + '.html'
     full = title if 'Sripath' in title or len(title) > 48 else title + ' | Sripath Foods'
@@ -78,6 +86,7 @@ def page(path, title, desc, body, ld=(), cls='', kind='website', image='og.jpg',
 <link rel="stylesheet" href="{u('assets/style.css')}">
 <script type="application/ld+json">{graph}</script></head>
 <body class="{cls}" data-base="{u('') if MODE=='upload' else '../'*CUR.count('/')}">{SPRITE}{nav()}<main id="main">{body}</main>{footer()}
+{wa_float(path)}
 <script src="{u('assets/search-index.js')}" defer></script><script src="{u('assets/site.js')}" defer></script><script src="{u('assets/chat.js')}" defer></script></body></html>'''
     fp = os.path.join(OUT, out); os.makedirs(os.path.dirname(fp), exist_ok=True); open(fp, 'w', encoding='utf8', newline='\n').write(t)
     if index: PAGES.append((path, date))
@@ -97,12 +106,12 @@ def sample_section():
     return f'''<section class="ask" id="contact"><div class="wrap ask-g"><div class="ask-t"><h2 id="samples">Tell us what you make. We will send something to test.</h2>
 <p>Tap the heart on any product and it lands in your sample box here. Casing samples are free, 50 g each.</p>
 <div class="sbox"><div class="sbox-h"><h3>Your sample box</h3><button type="button" class="hold" data-hold hidden><span>Hold to empty</span><span class="hold-f" aria-hidden="true">Hold to empty</span></button></div><p class="sbox-0" data-empty>Nothing here yet. You can still send a message, or start with one of these:</p><ul class="chips" data-box></ul><div class="starter" data-empty>{''.join(f'<button type="button" class="chip add" data-add="{c["name"]}">{c["name"]}</button>' for c in CASINGS)}</div></div>
-<address class="where">{', '.join(ADDRESS)}<br><a href="tel:{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
+<address class="where">{', '.join(ADDRESS)}<br><a href="tel:{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a>{wa_line()}</address></div>
 <form class="form" data-form novalidate><div class="two"><label>Your name<input name="name" autocomplete="name" required></label><label>Company<input name="company" autocomplete="organization" required></label></div>
 <div class="two"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required></label></div>
 <label>What do you make, and what do you need?<textarea name="message" rows="4" placeholder="For example: chicken frankfurters, 22 mm, about 2 tonnes a week"></textarea></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<button class="btn progress" type="submit"><span class="p-l">Request samples</span><span class="p-b" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button><p class="form-s" role="status"></p></form></div></section>'''
+<div class="form-b"><button class="btn progress" type="submit"><span class="p-l">Request samples</span><span class="p-b" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button>{f'<button class="btn wa-f" type="button" data-wa-form="{WHATSAPP}">{WA_ICON}Send on WhatsApp</button>' if WHATSAPP else ''}</div><p class="form-s" role="status"></p></form></div></section>'''
 
 # ------------------------------------------------------------ pages
 def home():
@@ -262,7 +271,7 @@ def chat_data(P):
     e('Who is Chemital?', 'Chemital is a Spanish specialist in meat formulation. We supply its preservatives, proteins, fibres, antioxidants and seasonings in India.', 'brand spain', ['See all formulations', ch])
     e('How do I order?', 'Tell us the product, the process and the size, and we suggest a casing or ingredient. You test a free 50 g casing sample, then start with one box of casing or 10 kg of an ingredient.', 'place buy process steps', ['Open the enquiry form', '/#contact' if MODE == 'upload' else 'index.html#contact'])
     fd = lambda x: x and dict(c=C[x[0]]['name'], v=x[1], w=x[2], u=u('products/' + x[0]))
-    d = dict(phone=PHONE, tel=TEL, contact=u('#contact') if MODE == 'upload' else 'index.html#contact', list=u('products/'), chem=ch, kb=kb,
+    d = dict(wa=WHATSAPP, phone=PHONE, tel=TEL, contact=u('#contact') if MODE == 'upload' else 'index.html#contact', list=u('products/'), chem=ch, kb=kb,
         finder=[dict(n=n, peel=fd(a), eat=fd(b)) for n, a, b in FINDER], faults=[dict(q=q, d=x, p=ps) for q, x, ps in PROBLEMS],
         ing=[dict(n=n + (' powder' if k == 'fruit-powders' else '')) for k, s, t, x, it in INGREDIENTS for n, p in it])
     return 'window.SF_CHAT=' + json.dumps(d, ensure_ascii=False)

@@ -120,5 +120,11 @@ if (form) { const btn = $('.progress', form), out = $('.form-s', form); const sa
       btn.classList.remove('run'); btn.classList.add('done'); await wait(2200); btn.classList.remove('done'); p(0);
     } catch { btn.classList.remove('run'); p(0); say(`That did not go through. Check your connection and try again, or write to ${EMAIL}.`); } }); }
 
+/* WhatsApp: links carry the sample box; the form button sends what has been typed */
+document.addEventListener('click', e => { const a = e.target.closest('a[data-wa]'); if (!a) return; a.dataset.t ||= new URL(a.href).searchParams.get('text'); a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(a.dataset.t + (box.length ? '\nSamples: ' + box.join(', ') : '')); }, true);
+const waf = $('[data-wa-form]'); if (waf) waf.addEventListener('click', () => { const f = waf.form, n = f.elements.name; if (!n.value.trim()) { n.focus(); $('.form-s', f).textContent = 'Add your name first, so we know who is writing.'; return; }
+  const l = [['Name', 'name'], ['Company', 'company'], ['Email', 'email'], ['Phone', 'phone']].map(([t, k]) => [t, f.elements[k].value.trim()]).filter(x => x[1]).map(x => x.join(': ')); if (box.length) l.push('Samples: ' + box.join(', ')); const m = f.elements.message.value.trim();
+  $('.form-s', f).textContent = 'WhatsApp should open with your message filled in. Press send there to finish.'; window.open(`https://wa.me/${waf.dataset.waForm}?text=` + encodeURIComponent('Hello Sripath Foods.\n' + l.join('\n') + (m ? '\n\n' + m : '')), '_blank', 'noopener'); });
+
 /* article contents: mark the section being read */
 const toc = $$('.toc a'); if (toc.length) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) toc.forEach(a => a.classList.toggle('cur', a.hash === '#' + e.target.id)); }), { rootMargin: '-90px 0px -65% 0px' }); $$('.art h2[id]').forEach(h => io.observe(h)); }

@@ -3,6 +3,7 @@ SITE = 'https://www.sripathfoods.com'
 EMAIL = 'enquiry@sripathfoods.com'
 PHONE = '+91 99944 02911'
 TEL = '+919994402911'
+WHATSAPP = '919994402911'  # country code and number, digits only. Leave empty to take WhatsApp off the site.
 ADDRESS = ['2nd Floor, CCAT Building', 'Site No. 34, 3rd Street Hindustan Avenue', 'Nava India, Coimbatore', 'Tamil Nadu 641028, India']
 SOCIAL = [('Instagram', 'https://www.instagram.com/sripathfoods/'), ('LinkedIn', 'https://www.linkedin.com/company/sripath-foods'),
           ('Facebook', 'https://www.facebook.com/Sripath-Foods-100911289119153'), ('Pinterest', 'https://www.pinterest.com/sripathfoods/')]

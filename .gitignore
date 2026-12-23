@@ -1,0 +1,7 @@
+# other design versions and local settings stay on this computer
+/saved-version-1/
+/version-*/
+/photo-choices.html
+/README.txt
+/.claude/
+__pycache__/

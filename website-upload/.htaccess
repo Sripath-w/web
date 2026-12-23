@@ -1,0 +1,24 @@
+DirectoryIndex index.html
+DirectorySlash On
+ErrorDocument 404 /404.html
+Options -Indexes
+RewriteEngine On
+# old addresses from the previous site
+RewriteRule ^index\.php$ / [R=301,L]
+RewriteRule ^blog/index\.php$ /blog/ [R=301,L]
+RewriteRule ^(blog/[a-z0-9-]+|privacy-policy|terms-and-conditions)\.php$ /$1 [R=301,L]
+# clean addresses
+RewriteCond %{THE_REQUEST} \s/+(.*?)index\.html[\s?]
+RewriteRule ^ /%1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?]
+RewriteRule ^ /%1 [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 6 months"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/css "access plus 1 week"
+ExpiresByType text/javascript "access plus 1 week"
+</IfModule>
